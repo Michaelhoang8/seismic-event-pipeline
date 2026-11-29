@@ -1,0 +1,10 @@
+[
+  {
+    "body": "{\"schema_version\":999,\"event\":{\"id\":\"fixture-poison\"}}",
+    "deliveries": 3,
+    "original_sha256": "545a07668ef8e32be3692445197eed212cccfde19171a2406715a46b5c435902",
+    "reason": "unsupported schema version 999",
+    "redriven": true,
+    "stream_sequence": 2002
+  }
+]

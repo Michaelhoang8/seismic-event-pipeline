@@ -1,0 +1,17 @@
+{
+  "verified_at_utc": "2026-11-29T03:31:46.992926+00:00",
+  "go_test_command": "go test ./... -count=1",
+  "top_level_go_tests_passed": 28,
+  "go_vet_passed": true,
+  "race_detector": "Configured for Linux CI; not claimed as locally executed on Windows",
+  "experiment_invariants_passed": 11,
+  "independently_reconciled_real_events": 1999,
+  "projected_fault_fixtures": 2,
+  "browser_checks_passed": 14,
+  "screenshots": 7,
+  "screenshot_hashes_verified": true,
+  "recording_seconds": 9.88,
+  "broken_local_links": [],
+  "public_cloud_deployed": false,
+  "preview_stopped": true
+}

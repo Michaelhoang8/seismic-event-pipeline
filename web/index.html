@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Seismic event pipeline · Operator review</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="#events"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M2 16h7l4-11 7 23 5-12h7"/></svg><span>Seismic pipeline</span></a>
+    <span class="mode">Recorded experiment</span>
+    <span id="recorded-date" class="metadata"></span>
+  </header>
+  <nav aria-label="Review views">
+    <button data-view="events" aria-current="page">Event projection</button>
+    <button data-view="recovery">Failure replay</button>
+    <button data-view="quarantine">Quarantine</button>
+    <button data-view="verification">Verification</button>
+  </nav>
+  <main>
+    <div id="load-error" role="alert" hidden></div>
+    <section id="events-view" class="view">
+      <div class="section-title"><div><p class="eyebrow">USGS · Global weekly catalogue</p><h1>Event projection</h1></div><button id="download" class="secondary">Export filtered events</button></div>
+      <div class="filterbar">
+        <label class="search">Find an event<input id="search" type="search" placeholder="Place or event ID"></label>
+        <label>Magnitude<select id="magnitude"><option value="all">All magnitudes</option><option value="2.5">2.5 and above</option><option value="4.5">4.5 and above</option><option value="6">6 and above</option></select></label>
+        <label>Geographic window<select id="region"><option value="global">Global</option><option value="north-america">North America window</option><option value="pacific">Pacific / date line</option></select></label>
+        <button id="reset" class="text-button">Reset filters</button>
+      </div>
+      <div class="event-workspace">
+        <div class="map-column">
+          <div class="map-caption"><span id="visible-count" aria-live="polite"></span><span>Longitude / latitude · Not a hazard map</span></div>
+          <div id="map" class="map" role="img" aria-label="Equirectangular scatterplot of recorded event coordinates. Select an event in the adjacent list to inspect it."></div>
+          <div class="map-key"><span><i class="small"></i>Below 4.5 / unknown</span><span><i class="large"></i>4.5 and above</span><span><i class="selected"></i>Selected</span></div>
+          <div id="event-detail" class="event-detail"></div>
+        </div>
+        <aside class="event-index" aria-label="Event selection"><div class="index-heading"><strong>Recorded events</strong><span>Newest first</span></div><div id="event-list"></div></aside>
+      </div>
+      <div class="evidence-strip" id="evidence-strip"></div>
+    </section>
+    <section id="recovery-view" class="view" hidden>
+      <div class="section-title"><div><p class="eyebrow">Measured process failures</p><h1>Failure replay</h1></div><button id="play" class="secondary">Play stages</button></div>
+      <div class="recovery-layout"><ol id="phase-list" class="phase-list"></ol><div class="phase-inspector"><span class="eyebrow" id="phase-position"></span><h2 id="phase-title"></h2><p id="phase-description"></p><div id="flow"></div><div id="phase-metrics"></div><p class="muted">Stage values come from the recorded experiment. Playback changes the selected evidence; it does not inject faults into a live service.</p></div></div>
+      <div class="boundary-note">Delivery is at least once. The SQLite inbox makes projection effects idempotent. Broker process kills were tested; power loss, replicated clusters and cloud deployments were not.</div>
+    </section>
+    <section id="quarantine-view" class="view" hidden>
+      <div class="section-title"><div><p class="eyebrow">Bounded retries · Reviewed corrections</p><h1>Quarantine</h1></div><span class="mode">Controlled fault fixture</span></div>
+      <div id="quarantine-content"></div>
+    </section>
+    <section id="verification-view" class="view" hidden>
+      <div class="section-title"><div><p class="eyebrow">Reproducible evidence</p><h1>Verification</h1></div><a class="secondary" href="/evidence/summary.json" download>Download experiment JSON</a></div>
+      <div class="verification-intro"><div><strong id="checks-count"></strong><p>Executed against a separate NATS server process, TCP clients and SQLite files.</p></div><div><strong>Independent replay</strong><p id="projection-digest" class="hash"></p></div></div>
+      <div id="check-list"></div>
+      <details class="source-details"><summary>Source provenance and boundaries</summary><div id="source-details"></div></details>
+    </section>
+  </main>
+  <footer><span>Go · NATS JetStream · SQLite</span><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noreferrer">USGS feed documentation</a><span>Local portfolio experiment</span></footer>
+  <dialog id="payload-dialog"><div class="dialog-heading"><h2>Stored event envelope</h2><button id="close-dialog" aria-label="Close payload">Close</button></div><pre id="payload-content"></pre></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "provider": "USGS Earthquake Hazards Program",
+  "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",
+  "retrieved_at_utc": "2026-11-29T03:08:13.624913+00:00",
+  "sha256": "c82082fbaea5c6b6525dc235b58dba471bfd07ded8ec39b776b4285bacd4d01c",
+  "bytes": 1424216,
+  "features": 1999,
+  "feed_generated_ms": 1795921693000,
+  "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+  "documentation_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
+  "scope": "Real global past-week catalogue snapshot, including all published event types; not Canadian-only, not an alerting or hazard prediction system."
+}

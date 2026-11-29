@@ -1,0 +1,13 @@
+{
+  "employer": "Kaseya",
+  "title_as_verified": "Staff Software Engineer - Rust/Numaflow",
+  "location_as_verified": "Toronto, Ontario; employer page displays Remote",
+  "posting_url": "https://www.kaseya.com/careers/jobs/id/6242710004/",
+  "verification_url": "https://boards-api.greenhouse.io/v1/boards/kaseya/jobs/6242710004",
+  "verified_on_utc": "2026-11-29",
+  "verification": "Both the live employer page and public Greenhouse API returned the staff title. Search results still showed Platform Backend Engineer (Go, Distributed Systems & Event Streaming). The current title is retained.",
+  "summary": "The role's body describes Go or Rust platform services, event routing and reliable asynchronous work. Relevant requirements include retries, idempotency, ordering, replay, backpressure, recovery and operational clarity. This project addresses that reliability subset.",
+  "seniority": "Staff-level stretch role, not a junior vacancy or evidence of staff-level employment.",
+  "location_caveat": "Remote wording does not establish Alberta eligibility; application location requirements need employer confirmation.",
+  "excluded_claims": ["Rust or Numaflow implementation", "production Kubernetes deployment", "multi-tenant authorization", "KMS or OIDC integration", "employer affiliation or private data"]
+}

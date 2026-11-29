@@ -1,0 +1,311 @@
+{
+  "boundaries": [
+    "Public source events are real; ordering and poison messages are explicit fault fixtures.",
+    "Local single-node experiment; no cloud, Kubernetes, replication or production throughput claim.",
+    "At-least-once delivery with idempotent projection effects; not exactly-once transport.",
+    "Consumer ACK gap is a deliberately closed TCP session after commit, not a forcibly killed consumer process.",
+    "NATS server was forcibly killed twice; SQLite process stayed running. This tests process recovery, not power loss or fsync durability.",
+    "Broker deduplication is time-bounded; durable inbox handles later duplicate delivery."
+  ],
+  "broker": {
+    "dedup_window_seconds": 3600,
+    "forced_process_kills": 2,
+    "implementation": "Official NATS server, separate OS process, JetStream file storage",
+    "max_ack_pending": 32,
+    "pull_batch": 1,
+    "stream_bytes": 874610,
+    "stream_messages": 2003
+  },
+  "checks": [
+    {
+      "name": "Baseline real events reach projection",
+      "passed": true,
+      "detail": 250
+    },
+    {
+      "name": "Broker outage retains accepted revisions",
+      "passed": true,
+      "detail": {
+        "pending": 1749,
+        "publish_error": "nats: connection closed"
+      }
+    },
+    {
+      "name": "Publish-before-mark crash does not append another message",
+      "passed": true,
+      "detail": {
+        "duplicate": true,
+        "first_sequence": 251,
+        "retry_sequence": 251
+      }
+    },
+    {
+      "name": "Commit-before-ACK redelivery has one projection effect",
+      "passed": true,
+      "detail": "duplicate"
+    },
+    {
+      "name": "Outage backlog fully recovered",
+      "passed": true,
+      "detail": {
+        "deadletters": 0,
+        "inbox": 1999,
+        "pending": 0,
+        "projected": 1999,
+        "publish_failures": 1,
+        "published": 1999,
+        "real_projected": 1999,
+        "redrives": 0,
+        "revisions": 1999,
+        "stale": 0
+      }
+    },
+    {
+      "name": "Late old revision cannot overwrite newer projection",
+      "passed": true,
+      "detail": 1
+    },
+    {
+      "name": "Poison event quarantined after bounded retries",
+      "passed": true,
+      "detail": [
+        {
+          "body": "{\"schema_version\":999,\"event\":{\"id\":\"fixture-poison\"}}",
+          "deliveries": 3,
+          "original_sha256": "545a07668ef8e32be3692445197eed212cccfde19171a2406715a46b5c435902",
+          "reason": "unsupported schema version 999",
+          "redriven": false,
+          "stream_sequence": 2002
+        }
+      ]
+    },
+    {
+      "name": "Reviewed redrive is auditable and idempotent",
+      "passed": true,
+      "detail": {
+        "deadletters": 1,
+        "inbox": 2002,
+        "pending": 0,
+        "projected": 2001,
+        "publish_failures": 1,
+        "published": 2002,
+        "real_projected": 1999,
+        "redrives": 1,
+        "revisions": 2002,
+        "stale": 1
+      }
+    },
+    {
+      "name": "Re-ingesting source snapshot creates no duplicate revisions",
+      "passed": true,
+      "detail": 1999
+    },
+    {
+      "name": "Backpressure rejects atomically before accepting a revision",
+      "passed": true,
+      "detail": {
+        "deadletters": 0,
+        "inbox": 0,
+        "pending": 2,
+        "projected": 0,
+        "publish_failures": 0,
+        "published": 0,
+        "real_projected": 0,
+        "redrives": 0,
+        "revisions": 2,
+        "stale": 0
+      }
+    },
+    {
+      "name": "Independent durable consumer rebuild matches projection",
+      "passed": true,
+      "detail": {
+        "original": "e4d55ab49f6b259eaf851197b5fa6ca3a2f87ca421ffbae8123c273882538b4f",
+        "rebuilt": "e4d55ab49f6b259eaf851197b5fa6ca3a2f87ca421ffbae8123c273882538b4f"
+      }
+    }
+  ],
+  "counts": {
+    "deadletters": 1,
+    "inbox": 2002,
+    "pending": 0,
+    "projected": 2001,
+    "publish_failures": 1,
+    "published": 2002,
+    "real_projected": 1999,
+    "redrives": 1,
+    "revisions": 2002,
+    "stale": 1
+  },
+  "duration_ms": 7180.803,
+  "phases": [
+    {
+      "name": "Baseline",
+      "milliseconds": 791.452,
+      "counts": {
+        "deadletters": 0,
+        "inbox": 250,
+        "pending": 0,
+        "projected": 250,
+        "publish_failures": 0,
+        "published": 250,
+        "real_projected": 250,
+        "redrives": 0,
+        "revisions": 250,
+        "stale": 0
+      },
+      "detail": "Real source events delivered through the broker and committed before ACK."
+    },
+    {
+      "name": "Broker killed",
+      "milliseconds": 699.07,
+      "counts": {
+        "deadletters": 0,
+        "inbox": 250,
+        "pending": 1749,
+        "projected": 250,
+        "publish_failures": 1,
+        "published": 250,
+        "real_projected": 250,
+        "redrives": 0,
+        "revisions": 1999,
+        "stale": 0
+      },
+      "detail": "The actual NATS process was forcibly terminated. Ingestion remained durable in SQLite; publication failed visibly."
+    },
+    {
+      "name": "Outbox crash window",
+      "milliseconds": 198.638,
+      "counts": {
+        "deadletters": 0,
+        "inbox": 250,
+        "pending": 1748,
+        "projected": 250,
+        "publish_failures": 1,
+        "published": 251,
+        "real_projected": 250,
+        "redrives": 0,
+        "revisions": 1999,
+        "stale": 0
+      },
+      "detail": "Broker restarted from file storage. The same message ID returned the original stream sequence."
+    },
+    {
+      "name": "Consumer ACK gap",
+      "milliseconds": 303.528,
+      "counts": {
+        "deadletters": 0,
+        "inbox": 251,
+        "pending": 1748,
+        "projected": 251,
+        "publish_failures": 1,
+        "published": 251,
+        "real_projected": 251,
+        "redrives": 0,
+        "revisions": 1999,
+        "stale": 0
+      },
+      "detail": "SQLite committed, then the consumer TCP session closed without ACK. Redelivery found the durable inbox key."
+    },
+    {
+      "name": "Backlog recovered",
+      "milliseconds": 2250.788,
+      "counts": {
+        "deadletters": 0,
+        "inbox": 1999,
+        "pending": 0,
+        "projected": 1999,
+        "publish_failures": 1,
+        "published": 1999,
+        "real_projected": 1999,
+        "redrives": 0,
+        "revisions": 1999,
+        "stale": 0
+      },
+      "detail": "All accepted public-source observations reached the projection; pending outbox reached zero."
+    },
+    {
+      "name": "Ordering and poison",
+      "milliseconds": 865.499,
+      "counts": {
+        "deadletters": 1,
+        "inbox": 2001,
+        "pending": 0,
+        "projected": 2000,
+        "publish_failures": 1,
+        "published": 2001,
+        "real_projected": 1999,
+        "redrives": 0,
+        "revisions": 2001,
+        "stale": 1
+      },
+      "detail": "Two labeled test revisions arrived newest first. One labeled invalid schema retried twice and was quarantined durably."
+    },
+    {
+      "name": "Reviewed redrive",
+      "milliseconds": 412.752,
+      "counts": {
+        "deadletters": 1,
+        "inbox": 2002,
+        "pending": 0,
+        "projected": 2001,
+        "publish_failures": 1,
+        "published": 2002,
+        "real_projected": 1999,
+        "redrives": 1,
+        "revisions": 2002,
+        "stale": 1
+      },
+      "detail": "A reviewed schema-one correction entered the outbox once. Original poison evidence and operator reason were retained."
+    },
+    {
+      "name": "Replay and admission",
+      "milliseconds": 59.018,
+      "counts": {
+        "deadletters": 1,
+        "inbox": 2002,
+        "pending": 0,
+        "projected": 2001,
+        "publish_failures": 1,
+        "published": 2002,
+        "real_projected": 1999,
+        "redrives": 1,
+        "revisions": 2002,
+        "stale": 1
+      },
+      "detail": "Identical source snapshot was a no-op. A separate capacity-two fixture rejected the third revision without a partial insert."
+    },
+    {
+      "name": "Projection rebuilt",
+      "milliseconds": 1532.324,
+      "counts": {
+        "deadletters": 1,
+        "inbox": 2002,
+        "pending": 0,
+        "projected": 2001,
+        "publish_failures": 1,
+        "published": 2002,
+        "real_projected": 1999,
+        "redrives": 1,
+        "revisions": 2002,
+        "stale": 1
+      },
+      "detail": "A new durable consumer replayed retained stream messages into an empty SQLite database; canonical projection hashes match."
+    }
+  ],
+  "projection_sha256": "e4d55ab49f6b259eaf851197b5fa6ca3a2f87ca421ffbae8123c273882538b4f",
+  "rebuild_results": {
+    "applied": 2001,
+    "quarantined": 1,
+    "retry": 2,
+    "stale": 1
+  },
+  "recorded_at_utc": "2026-11-29T03:21:59Z",
+  "recovery_results": {
+    "applied": 1748,
+    "published": 1748
+  },
+  "runtime_go": "go1.27.4",
+  "source_events": 1999,
+  "source_sha256": "c82082fbaea5c6b6525dc235b58dba471bfd07ded8ec39b776b4285bacd4d01c"
+}
