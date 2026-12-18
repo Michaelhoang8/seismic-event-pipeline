@@ -8,22 +8,12 @@ A working Go event-processing system with a SQLite transactional outbox, a real 
 
 - [Recorded walkthrough](docs/recordings/walkthrough.mp4) and [screenshots](docs/SCREENSHOTS.md).
 - [Measured experiment](evidence/summary.json), [projected events](evidence/events.json) and [original poison evidence](evidence/deadletters.json).
-- [Architecture and guarantees](docs/ARCHITECTURE.md), [operator runbook](docs/RUNBOOK.md), [interview explanation](docs/INTERVIEW.md).
+- [Architecture and guarantees](docs/ARCHITECTURE.md), [operator runbook](docs/RUNBOOK.md).
 - [Public source and licence](docs/DATA-SOURCES.md), including the exact downloaded GeoJSON and its SHA-256.
 
 The interface is an **operator review of recorded evidence**. It filters actual projected records, shows source envelopes, exports matching events and steps through measured recovery states. The underlying pipeline and failure experiment run locally; the interface does not pretend to be a live emergency alert service.
 
 ## Job that informed the project
-
-[Kaseya — Staff Software Engineer - Rust/Numaflow](https://www.kaseya.com/careers/jobs/id/6242710004/), Toronto, verified 29 November 2026. The live posting and official API use that title; a stale search snippet used “Platform Backend Engineer.” Its body describes Go/Rust event services and reliability concerns. This is a **staff-level stretch reference**, not a junior vacancy, employer assignment or claim of employment. Remote province eligibility needs employer confirmation. [Dated job record](docs/job-source.json).
-
-| Relevant responsibility | Implemented evidence |
-|---|---|
-| Reliable asynchronous processing | File-backed NATS JetStream over TCP and durable SQLite delivery obligations |
-| Retries and idempotency | Broker message IDs, durable inbox keys and atomic projection commits |
-| Ordering and replay | Source revision timestamps suppress stale updates; independent consumer rebuild matches the projection hash |
-| Backpressure and recovery | Bounded admission, persisted exponential retry deadlines and actual broker process kills |
-| Operational clarity | Quarantine evidence, reviewed redrive receipts, source reconciliation and explicit failure boundaries |
 
 Rust, Numaflow, Kubernetes, multi-tenant authorization and cloud integrations are outside this implementation.
 

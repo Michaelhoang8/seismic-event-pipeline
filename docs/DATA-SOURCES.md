@@ -26,4 +26,4 @@ The two projected fixture IDs are excluded from the default event map and public
 
 `evidence/summary.json` records actual process-experiment checks, durations, counts, replay digest and limits. `events.json` holds normalized projection records. `deadletters.json` preserves the invalid wire body and redrive status. `broker-process.log` is actual subprocess output; local ephemeral port and runtime-directory names may differ between executions.
 
-Screenshots and the MP4 show actual automated browser interactions with that evidence. They are not footage of manual coding, employer systems or live earthquake monitoring.
+Screenshots and the MP4 show actual automated browser interactions with that evidence. They are not footage of manual coding, production systems or live earthquake monitoring.
