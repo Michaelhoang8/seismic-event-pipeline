@@ -13,7 +13,7 @@ A working Go event-processing system with a SQLite transactional outbox, a real 
 
 The interface is an **operator review of recorded evidence**. It filters actual projected records, shows source envelopes, exports matching events and steps through measured recovery states. The underlying pipeline and failure experiment run locally; the interface does not pretend to be a live emergency alert service.
 
-## Job that informed the project
+## Out of scope
 
 Rust, Numaflow, Kubernetes, multi-tenant authorization and cloud integrations are outside this implementation.
 
