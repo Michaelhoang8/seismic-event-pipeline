@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The ones nobody heard</title>
+<style>
+@font-face{font-family:Modak;src:url(data:font/woff2;base64,@@SHOW@@)}
+@font-face{font-family:Lexend;src:url(data:font/woff2;base64,@@TEXT@@);font-weight:100 900}
+:root{--mint:#bfe8d8;--cream:#fffaf0;--rasp:#c8103e;--mand:#f5751a;--grape:#5a2a8c;--ink:#3a0f2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mint);color:var(--ink);font:400 18px/1.55 Lexend,sans-serif;overflow-x:hidden}
+h1,h2{font-family:Modak,sans-serif;font-weight:400;line-height:.98;margin:0;text-wrap:balance;color:var(--rasp)}
+h1{font-size:clamp(48px,7.6vw,96px)}
+h2{font-size:clamp(36px,5.4vw,66px)}
+p{margin:12px 0 0;max-width:60ch}
+section{padding:46px max(18px,calc(50vw - 580px))}
+#top{padding-top:28px;padding-bottom:30px}
+/* the edge of a doily */
+.scallop{height:28px;background:radial-gradient(circle at 24px 28px,var(--on) 23px,#0000 24px) 0 0/48px 28px repeat-x;margin-bottom:-1px}
+.cream{background:var(--cream)}
+.rasp{background:var(--rasp);color:#fff}.rasp h2{color:#fff}
+button{font:600 16px/1 Lexend,sans-serif;color:var(--ink);background:#fff;border:0;border-radius:99px;padding:13px 19px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button i{display:inline-block;width:12px;height:12px;border-radius:7px 7px 3px 3px;background:var(--k);margin-right:8px}
+:focus-visible{outline:4px solid var(--grape);outline-offset:3px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
+#table{position:relative;margin-top:18px}
+#map{width:100%;display:block;border-radius:22px}
+#now{min-height:58px;margin-top:12px;max-width:none}
+#now b{display:block;font-size:20px;font-weight:700}
+input[type=range]{appearance:none;width:100%;height:38px;background:none;margin:4px 0 0;display:block;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:var(--rail,#fff)}
+input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:var(--rail,#fff)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:42px;height:34px;margin-top:-13px;border-radius:19px 19px 7px 7px;background:var(--thumb,var(--rasp));border:3px solid #fff}
+input[type=range]::-moz-range-thumb{width:36px;height:28px;border-radius:19px 19px 7px 7px;background:var(--thumb,var(--rasp));border:3px solid #fff}
+#wob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;align-items:center}
+#big{width:100%;height:360px;display:block}
+.size{font:400 clamp(30px,4vw,50px)/1 Modak,sans-serif;color:var(--rasp);display:block;margin-top:20px}
+.rasp .size{color:#fff}
+#share{display:flex;gap:4px;margin-top:22px;height:74px;max-width:860px}
+#share div{border-radius:37px 37px 9px 9px;min-width:3px;overflow:hidden;white-space:nowrap;display:flex;align-items:end;padding:0 0 8px 14px;font-weight:600;font-size:16px}
+#share .got{background:#fff;color:var(--ink)}#share .lost{flex:1;background:#ffffff2e;border:3px dashed #fff}
+ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;max-width:66ch}
+b{font-weight:700}
+small{display:block;font-size:15.5px;max-width:78ch;margin-top:26px}
+a{color:inherit}
+@media(max-width:760px){#wob{grid-template-columns:minmax(0,1fr);gap:6px}#big{height:260px}section{padding-block:34px}#share{height:62px}#map{border-radius:12px;width:calc(100% + 20px);margin-left:-10px}}
+</style>
+<main>
+<section id="top">
+<h1>The ones nobody heard</h1>
+<p>This is every earthquake on the list for one week in November. Each one gets a jelly.</p>
+<div class="row" id="show">
+<button data-lo="-9" data-hi="99">All of them</button><button data-lo="-9" data-hi="2.4"><i style="--k:var(--grape)"></i>Small</button><button data-lo="2.5" data-hi="4.4"><i style="--k:var(--mand)"></i>Medium</button><button data-lo="4.5" data-hi="99"><i style="--k:var(--rasp)"></i>Big</button><button id="play">Stop</button>
+</div>
+<div id="table"><canvas id="map" role="img" aria-label="A map of the world with a jelly wherever there was an earthquake"></canvas></div>
+<input id="time" type="range" min="0" aria-label="Time in the week">
+<p id="now"></p>
+</section>
+<div class="scallop" style="--on:var(--cream)"></div>
+<section class="cream">
+<div id="wob">
+<canvas id="big" aria-hidden="true"></canvas>
+<div>
+<h2>Ten times the wobble</h2>
+<p>Each step up the scale shakes the ground ten times as far. So does each step after that. Pick a size and give the table a knock.</p>
+<span class="size" id="mag"></span>
+<input id="size" type="range" min="1" max="7" step="0.5" value="6" style="--rail:#e9d3dc" aria-label="Magnitude">
+<button id="knock" style="background:var(--rasp);color:#fff">Knock the table</button>
+<p id="feel"></p>
+</div></div>
+</section>
+<div class="scallop" style="--on:var(--rasp);background-color:var(--cream)"></div>
+<section class="rasp">
+<h2>So where are the rest?</h2>
+<p>Small ones are far more common. That much is dependable: go down one step and there are about ten times as many. Big ones get heard wherever they are, so count those and you know how many small ones there should be.</p>
+<span class="size" id="down"></span>
+<input id="low" type="range" min="25" max="45" step="1" value="30" style="--thumb:var(--ink)" aria-label="Smallest size to count">
+<div id="share"><div class="got"></div><div class="lost"></div></div>
+<p id="found"></p>
+<p id="where"></p>
+</section>
+<div class="scallop" style="--on:var(--cream);background-color:var(--rasp)"></div>
+<section class="cream">
+<h2>Where this gets used</h2>
+<ul>
+<li><b>Any list that people or sensors send in.</b> Bug reports, complaints, wildlife sightings, potholes. You get a map of who’s reporting, not of what’s happening.</li>
+<li><b>Counting what’s missing.</b> If you know the pattern, the part you can trust tells you about the part you can’t.</li>
+<li><b>Moving the list around.</b> The program next door carries these same earthquakes from one place to another, and gets killed twice on the way without losing any.</li>
+</ul>
+<small id="notes"></small>
+</section>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script type="module">
+@@CODE@@
+</script>
+</html>

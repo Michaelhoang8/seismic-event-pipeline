@@ -17,8 +17,8 @@ parser.add_argument('--browser', default='msedge')
 parser.add_argument('--no-record', action='store_true')
 args = parser.parse_args()
 binary = ROOT / '.runtime' / ('seismic.exe' if __import__('os').name == 'nt' else 'seismic')
-screenshots = ROOT / 'docs/screenshots'
-recordings = ROOT / 'docs/recordings'
+screenshots = ROOT / '.runtime/screenshots'
+recordings = ROOT / '.runtime/recordings'
 screenshots.mkdir(parents=True, exist_ok=True)
 recordings.mkdir(parents=True, exist_ok=True)
 checks = []
@@ -55,7 +55,7 @@ try:
         page = context.new_page()
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto('http://127.0.0.1:8779', wait_until='networkidle')
-        expect(page.locator('#visible-count')).to_have_text('1,999 of 1,999 source events')
+        expect(page.locator('#visible-count')).to_have_text('Showing 1,999 of 1,999')
         assert page.locator('#map circle[data-id]').count() == 1999
         passed('All 1,999 public source events render; fault fixtures are excluded from the map')
         capture(page, 'event-projection.png')
@@ -94,32 +94,37 @@ try:
         assert len(exported['events']) == 1999
         assert exported['source_sha256'] == json.loads((ROOT/'data/source-manifest.json').read_text())['sha256']
         passed('Export contains all matching events and source fingerprint')
-        page.get_by_role('button', name='Failure replay', exact=True).click()
-        page.locator('#phase-list button').filter(has_text='Broker killed').click()
-        expect(page.locator('#phase-title')).to_have_text('Broker killed')
+        page.get_by_role('button', name='When it broke', exact=True).click()
+        page.locator('#phase-list button').filter(has_text='The messenger was killed').click()
+        expect(page.locator('#phase-title')).to_have_text('The messenger was killed')
         assert page.locator('#flow').inner_text().find('1,749') >= 0
         passed('Outage stage shows measured pending backlog')
         capture(page, 'broker-outage.png')
-        page.locator('#phase-list button').filter(has_text='Backlog recovered').click()
-        pending = page.locator('.flow-lane').filter(has_text='Pending outbox').locator('.flow-value').inner_text()
+        page.locator('#phase-list button').filter(has_text='All caught up').click()
+        pending = page.locator('.flow-lane').filter(has_text='Waiting').locator('.flow-value').inner_text()
         assert pending == '0'
         passed('Recovery stage shows zero pending outbox')
         capture(page, 'backlog-recovered.png')
-        page.get_by_role('button', name='Play stages', exact=True).click()
-        expect(page.locator('#phase-title')).to_have_text('Baseline')
-        page.get_by_role('button', name='Pause stages', exact=True).click()
+        page.get_by_role('button', name='Play', exact=True).click()
+        expect(page.locator('#phase-title')).to_have_text('Working normally')
+        page.get_by_role('button', name='Stop', exact=True).click()
         passed('Recorded-stage playback can be started and paused')
-        page.get_by_role('button', name='Quarantine', exact=True).click()
-        expect(page.locator('#quarantine-content')).to_contain_text('Reviewed correction recorded')
-        expect(page.locator('#quarantine-content')).to_contain_text('3 deliveries')
+        page.get_by_role('button', name='Held back', exact=True).click()
+        expect(page.locator('#quarantine-content')).to_contain_text('Fixed')
+        expect(page.locator('#quarantine-content')).to_contain_text('tried 3 times')
         passed('Quarantine shows original poison, bounded deliveries and redrive status')
         capture(page, 'quarantine-review.png')
-        page.get_by_role('button', name='Verification', exact=True).click()
-        expect(page.locator('#checks-count')).to_have_text('11 / 11 experiment invariants passed')
+        page.get_by_role('button', name='What was checked', exact=True).click()
+        expect(page.locator('#checks-count')).to_have_text('11 of 11 came out right. Open one to see what was measured.')
         page.locator('.check summary').nth(1).click()
         expect(page.locator('.check').nth(1).locator('pre')).to_contain_text('publish_error')
         passed('Verification exposes measured invariant details')
         capture(page, 'verification.png')
+        page.get_by_role('link', name='The ones nobody heard').click()
+        page.locator('[data-lo="4.5"]').click()
+        expect(page.locator('#now')).to_contain_text('86 in a week')
+        passed('The missing-earthquakes page opens from the same server and filters by size')
+        capture(page, 'jelly.png')
         video = page.video
         context.close()
         if video and not args.no_record:
@@ -135,7 +140,7 @@ try:
         expect(mobile.locator('#visible-count')).to_contain_text('1,999')
         assert mobile.evaluate('document.documentElement.scrollWidth <= innerWidth')
         mobile.locator('.event-row').first.click()
-        expect(mobile.locator('#event-detail')).to_contain_text('Coordinates')
+        expect(mobile.locator('#event-detail')).to_contain_text('How deep')
         passed('390-pixel mobile layout has no page overflow and supports event selection')
         capture(mobile,'mobile-projection.png')
         mobile_context.close()
@@ -143,7 +148,7 @@ try:
     assert not errors, errors
     passed('No JavaScript exceptions')
     result = {'verified_at_utc':datetime.now(timezone.utc).isoformat(),'browser':args.browser,'checks_passed':len(checks),'checks':checks,'page_errors':errors,'recording_disclosure':'Actual automated interactions with recorded local experiment evidence; not a live earthquake alert service or manual development footage.','screenshots':[{'file':path.name,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()} for path in sorted(screenshots.glob('*.png'))]}
-    destination = ROOT / ('docs/browser-validation.json' if not args.no_record else '.runtime/browser-validation-ci.json')
+    destination = ROOT / '.runtime/browser-validation.json'
     destination.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({'checks_passed':len(checks),'errors':errors,'evidence':str(destination)}))
 finally:

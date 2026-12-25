@@ -26,4 +26,8 @@ The two projected fixture IDs are excluded from the default event map and public
 
 `evidence/summary.json` records actual process-experiment checks, durations, counts, replay digest and limits. `events.json` holds normalized projection records. `deadletters.json` preserves the invalid wire body and redrive status. `broker-process.log` is actual subprocess output; local ephemeral port and runtime-directory names may differ between executions.
 
-Screenshots and the MP4 show actual automated browser interactions with that evidence. They are not footage of manual coding, production systems or live earthquake monitoring.
+## The ones nobody heard
+
+`jelly/results.json` is written by `seismic missed` from the same week. It uses the 1,975 earthquakes with a magnitude, rounded to a tenth, and leaves out quarry blasts and ice. The rule that small ones are about ten times as common for each step down is Gutenberg and Richter's, from 1944. The steepness is Aki's maximum likelihood estimate (1965) with Utsu's correction for rounding, from the 86 at magnitude 4.5 and up. The range comes from drawing the week again 4,000 times. The list mixes several kinds of magnitude, as published.
+
+`jelly/land.json` is Natural Earth's 1:110m land, public domain, by way of the `world-atlas` package, rounded to a tenth of a degree. The fonts, Modak and Lexend, are under the SIL Open Font License, with the texts in `jelly/page`.

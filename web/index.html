@@ -3,60 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Seismic event pipeline · Operator review</title>
+  <title>None got lost</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="masthead">
-    <a class="brand" href="#events"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M2 16h7l4-11 7 23 5-12h7"/></svg><span>Seismic pipeline</span></a>
-    <span class="mode">Recorded experiment</span>
-    <span id="recorded-date" class="metadata"></span>
+  <header>
+    <a class="brand" href="#events">None got lost</a>
+    <nav aria-label="Pages">
+      <button data-view="events" aria-current="page">Earthquakes</button>
+      <button data-view="recovery">When it broke</button>
+      <button data-view="quarantine">Held back</button>
+      <button data-view="verification">What was checked</button>
+      <a href="/jelly/">The ones nobody heard</a>
+    </nav>
   </header>
-  <nav aria-label="Review views">
-    <button data-view="events" aria-current="page">Event projection</button>
-    <button data-view="recovery">Failure replay</button>
-    <button data-view="quarantine">Quarantine</button>
-    <button data-view="verification">Verification</button>
-  </nav>
   <main>
     <div id="load-error" role="alert" hidden></div>
     <section id="events-view" class="view">
-      <div class="section-title"><div><p class="eyebrow">USGS · Global weekly catalogue</p><h1>Event projection</h1></div><button id="download" class="secondary">Export filtered events</button></div>
-      <div class="filterbar">
-        <label class="search">Find an event<input id="search" type="search" placeholder="Place or event ID"></label>
-        <label>Magnitude<select id="magnitude"><option value="all">All magnitudes</option><option value="2.5">2.5 and above</option><option value="4.5">4.5 and above</option><option value="6">6 and above</option></select></label>
-        <label>Geographic window<select id="region"><option value="global">Global</option><option value="north-america">North America window</option><option value="pacific">Pacific / date line</option></select></label>
-        <button id="reset" class="text-button">Reset filters</button>
+      <div class="title"><div><h1>A week of earthquakes</h1><p>Each one was carried from the list to this map. The messenger was killed twice on the way.</p></div><button id="download">Save these (JSON)</button></div>
+      <div class="filters">
+        <label class="search">Find one<input id="search" type="search" placeholder="Try Alaska"></label>
+        <label>How big<select id="magnitude"><option value="all">Any size</option><option value="2.5">2.5 and up</option><option value="4.5">4.5 and up</option><option value="6">6 and up</option></select></label>
+        <label>Where<select id="region"><option value="global">Anywhere</option><option value="north-america">Around North America</option><option value="pacific">Middle of the Pacific</option></select></label>
+        <button id="reset">Clear</button>
       </div>
-      <div class="event-workspace">
-        <div class="map-column">
-          <div class="map-caption"><span id="visible-count" aria-live="polite"></span><span>Longitude / latitude · Not a hazard map</span></div>
-          <div id="map" class="map" role="img" aria-label="Equirectangular scatterplot of recorded event coordinates. Select an event in the adjacent list to inspect it."></div>
-          <div class="map-key"><span><i class="small"></i>Below 4.5 / unknown</span><span><i class="large"></i>4.5 and above</span><span><i class="selected"></i>Selected</span></div>
-          <div id="event-detail" class="event-detail"></div>
+      <div class="columns">
+        <div>
+          <div id="map" role="img" aria-label="Map of the earthquakes. Pick one from the list to see where it was."></div>
+          <p id="visible-count" aria-live="polite"></p>
+          <div id="event-detail"></div>
         </div>
-        <aside class="event-index" aria-label="Event selection"><div class="index-heading"><strong>Recorded events</strong><span>Newest first</span></div><div id="event-list"></div></aside>
+        <aside aria-label="Pick one"><h2>Newest first</h2><div id="event-list"></div></aside>
       </div>
-      <div class="evidence-strip" id="evidence-strip"></div>
     </section>
     <section id="recovery-view" class="view" hidden>
-      <div class="section-title"><div><p class="eyebrow">Measured process failures</p><h1>Failure replay</h1></div><button id="play" class="secondary">Play stages</button></div>
-      <div class="recovery-layout"><ol id="phase-list" class="phase-list"></ol><div class="phase-inspector"><span class="eyebrow" id="phase-position"></span><h2 id="phase-title"></h2><p id="phase-description"></p><div id="flow"></div><div id="phase-metrics"></div><p class="muted">Stage values come from the recorded experiment. Playback changes the selected evidence; it does not inject faults into a live service.</p></div></div>
-      <div class="boundary-note">Delivery is at least once. The SQLite inbox makes projection effects idempotent. Broker process kills were tested; power loss, replicated clusters and cloud deployments were not.</div>
+      <div class="title"><div><h1>When it broke</h1><p>This really happened, step by step. Pick one, or play them all.</p></div><button id="play">Play</button></div>
+      <div class="columns flip"><ol id="phase-list"></ol><div class="card"><h2 id="phase-title"></h2><p id="phase-description"></p><div id="flow"></div></div></div>
+      <p>If in doubt it sends a message again, and notices when it’s had one before. So everything arrives, and nothing counts twice. Killing the program was tried. Cutting the power wasn’t.</p>
     </section>
     <section id="quarantine-view" class="view" hidden>
-      <div class="section-title"><div><p class="eyebrow">Bounded retries · Reviewed corrections</p><h1>Quarantine</h1></div><span class="mode">Controlled fault fixture</span></div>
+      <div class="title"><h1>Held back</h1></div>
       <div id="quarantine-content"></div>
     </section>
     <section id="verification-view" class="view" hidden>
-      <div class="section-title"><div><p class="eyebrow">Reproducible evidence</p><h1>Verification</h1></div><a class="secondary" href="/evidence/summary.json" download>Download experiment JSON</a></div>
-      <div class="verification-intro"><div><strong id="checks-count"></strong><p>Executed against a separate NATS server process, TCP clients and SQLite files.</p></div><div><strong>Independent replay</strong><p id="projection-digest" class="hash"></p></div></div>
+      <div class="title"><div><h1>What was checked</h1><p id="checks-count"></p></div><a class="button" href="/evidence/summary.json" download>Save the results (JSON)</a></div>
       <div id="check-list"></div>
-      <details class="source-details"><summary>Source provenance and boundaries</summary><div id="source-details"></div></details>
+      <details class="check"><summary>Where the earthquakes are from</summary><div id="source-details"></div></details>
     </section>
   </main>
-  <footer><span>Go · NATS JetStream · SQLite</span><a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php" target="_blank" rel="noreferrer">USGS feed documentation</a><span>Local portfolio experiment</span></footer>
-  <dialog id="payload-dialog"><div class="dialog-heading"><h2>Stored event envelope</h2><button id="close-dialog" aria-label="Close payload">Close</button></div><pre id="payload-content"></pre></dialog>
+  <dialog id="payload-dialog"><div class="title"><h2>What was sent</h2><button id="close-dialog">Close</button></div><pre id="payload-content"></pre></dialog>
   <script src="app.js"></script>
 </body>
 </html>

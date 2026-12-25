@@ -1,72 +1,70 @@
-# Seismic event pipeline
+# The ones nobody heard
 
-A working Go event-processing system with a SQLite transactional outbox, a real NATS JetStream broker, an idempotent projection and audited dead-letter corrections. The checked-in experiment processes **1,999 public USGS seismic events**, forcibly kills the broker twice, then rebuilds the projection independently from the retained stream.
+One week in November, 1,975 earthquakes were put on a list. Nearly all the small ones were in the United States. Is the ground really busier there, or is that just where people are listening?
 
-![Event projection](docs/screenshots/event-projection.png)
+![A map of the world with a wobbling jelly wherever there was an earthquake. The small ones are all in the United States and the big ones are everywhere else](docs/images/jelly.webp)
 
-## Review the work
+**Try it:** download [`jelly/index.html`](jelly/index.html) and open it. It’s one file and works offline.
 
-- [Recorded walkthrough](docs/recordings/walkthrough.mp4) and [screenshots](docs/SCREENSHOTS.md).
-- [Measured experiment](evidence/summary.json), [projected events](evidence/events.json) and [original poison evidence](evidence/deadletters.json).
-- [Architecture and guarantees](docs/ARCHITECTURE.md), [operator runbook](docs/RUNBOOK.md).
-- [Public source and licence](docs/DATA-SOURCES.md), including the exact downloaded GeoJSON and its SHA-256.
+Each earthquake is a jelly. Play the week, then look at just the small ones and just the big ones.
 
-The interface is an **operator review of recorded evidence**. It filters actual projected records, shows source envelopes, exports matching events and steps through measured recovery states. The underlying pipeline and failure experiment run locally; the interface does not pretend to be a live emergency alert service.
+| | How many | In the United States |
+| --- | --- | --- |
+| Small, under 2.5 | 1,597 | 99% |
+| Medium | 292 | 76% |
+| Big, 4.5 and up | 86 | 2% |
 
-## Out of scope
+Big ones get heard wherever they are. And small ones follow a rule: each step down in size is about ten times as common. So the big ones tell you how many small ones there should have been. For magnitude 3 and up, that’s about 1,752, somewhere between 1,008 and 3,433. The list has 221.
 
-Rust, Numaflow, Kubernetes, multi-tenant authorization and cloud integrations are outside this implementation.
+It’s the same with bug reports, potholes or complaints. A map of reports is a map of who’s reporting.
 
-## The failure cases that were executed
+## None got lost
 
-1. Delivered 250 real source events through the broker.
-2. Killed the actual NATS subprocess; accepted the remaining 1,749 events into SQLite. A real publish attempt failed and left the outbox intact.
-3. Restarted the broker, published one event, and killed it again **after its ACK but before the outbox was marked**. Retrying returned the original stream sequence.
-4. Committed one consumer projection and closed its TCP connection **before ACK**. Redelivery found the inbox receipt and produced no second effect.
-5. Drained the full backlog: all 1,999 real events projected, zero pending.
-6. Sent two explicitly labeled revision fixtures newest-first and one unsupported-schema fixture. The older revision was suppressed; the poison message was quarantined on its third delivery.
-7. Submitted an audited correction twice. One redrive receipt and delivery obligation were created; original poison bytes stayed intact.
-8. Re-ingested the source snapshot without adding revisions, verified bounded admission, and rebuilt into an empty database through a separate durable consumer. Projection hashes matched.
+The other half is a Go program that carries those earthquakes from the list to a map, through a messenger that keeps getting killed.
 
-The result is **at-least-once transport with idempotent projection effects**, not a universal “exactly once” claim. Process-kill recovery is not a power-loss or replicated-cluster test.
+![The map of earthquakes, with a list to pick from](docs/images/map.webp)
 
-## Run the complete experiment
+- **The messenger was really killed, twice.** 1,749 earthquakes were written down and left waiting. When it came back, every one got through.
+- **Nothing counts twice.** It was killed just after passing one on, before ticking it off. It sent it again, and the second copy was spotted.
+- **One bad message can’t block the rest.** After three tries it’s put aside, with the original kept, until someone fixes it.
+- **You can build the map again from nothing.** A second copy, made from the messages alone, came out exactly the same.
 
-Requires **Go 1.27.4**. Go dependencies are pinned in `go.mod` and `go.sum`. The official NATS server is compiled into a dedicated broker command and launched as a separate process. Docker, cloud accounts and paid APIs are not required.
+![What happened when the messenger was killed: 1,999 written down, 1,749 waiting, 250 on the map](docs/images/killed.webp)
+
+## Run it
+
+You need Go 1.27.4. Nothing else, and no accounts.
+
+```sh
+go build -o seismic ./cmd/seismic
+./seismic experiment --evidence .runtime/my-run
+./seismic serve --port 8779 --evidence .runtime/my-run
+```
+
+Then open http://127.0.0.1:8779. The middle line does all the killing again, for real. To see the run saved here, leave out both `--evidence` parts and skip that line. On Windows, name the program `seismic.exe`.
+
+To work out the missing ones again: `./seismic missed`
+
+<details>
+<summary><b>Good to know</b></summary>
+
+- The list is made by American networks, and doesn’t try to have everyone’s small ones. Other countries keep their own.
+- One week is a small sample, which is why the range is so wide.
+- This doesn’t predict earthquakes, and it isn’t a warning service.
+- The list has 1,999 entries in all. The rest are quarry blasts, ice and one with no size.
+- The messenger is [NATS JetStream](https://nats.io/) and the notes are kept in SQLite, all on one computer. Killing the program was tried. Cutting the power wasn’t.
+- More: [how it’s built](docs/ARCHITECTURE.md), [how to run it](docs/RUNBOOK.md), [where the data’s from](docs/DATA-SOURCES.md).
+
+</details>
+
+## Checking it
 
 ```sh
 go test ./...
-go build -o seismic ./cmd/seismic
-./seismic experiment
-./seismic serve --port 8779
-```
-
-On Windows, build with `go build -o seismic.exe ./cmd/seismic` and run `./seismic.exe`. Open <http://127.0.0.1:8779>. The experiment uses a fresh directory under `.runtime/`, preserves existing databases and overwrites only its explicit evidence outputs. Stop the review server with Ctrl+C.
-
-To preserve checked-in evidence, run `./seismic experiment --evidence .runtime/my-evidence`; serve that directory with `./seismic serve --port 8779 --evidence .runtime/my-evidence`.
-
-The [runbook](docs/RUNBOOK.md) explains separate broker/ingestion/drain commands, retry completion and reviewed redrive.
-
-## Validation
-
-- **28 top-level Go tests**, with additional parameterized malformed-input cases, including 32 concurrent identical submissions, bounded concurrent admission, SQL rollback faults, broker deduplication, ACK gaps and redrive atomicity.
-- **11 end-to-end experiment invariants**, including two forcibly killed broker processes and a fresh projection rebuild.
-- **14 browser checks** covering source filters, payload inspection, exports, recorded recovery, quarantine, keyboard dismissal and mobile layout.
-- [Independent Python reconciliation](scripts/verify_evidence.py) compares every public event field with the original GeoJSON.
-- GitHub Actions runs the Go race detector, vet, the real subprocess experiment, reconciliation and Chromium checks on Ubuntu 24.04.
-
-```sh
+node --test jelly/heard.test.js
 python scripts/verify_evidence.py
-python -m pip install playwright==1.58.0
-python scripts/capture_review.py --no-record
 ```
 
-The browser check defaults to installed Microsoft Edge. Use `--browser chromium` after `python -m playwright install chromium`. Capturing fresh video also requires `ffmpeg` and the binary at `.runtime/seismic.exe` on Windows or `.runtime/seismic` on Linux; build to that path before running the capture script.
+The missing ones are worked out in Go and again in JavaScript. A Python program compares every earthquake that got through with the original list.
 
-![Actual broker outage](docs/screenshots/broker-outage.png)
-
-## Scope
-
-This is a single-node, local reliability exercise. The SQLite store serializes its transactions on one connection. The broker has a one-hour duplicate window, a 50,000-message / 64 MiB limit and explicit admission/backpressure behavior. It is not a highly available service, a throughput benchmark, an earthquake forecasting model or an emergency alerting system. Events retain the publisher's classifications: the source includes earthquakes, icequakes, explosions, quarry blasts and another event type.
-
-Code: [MIT](LICENSE). Public data is attributed separately. AI assisted implementation and review; the tests and retained evidence make the work inspectable.
+Code: [MIT](LICENSE). Earthquakes: U.S. Geological Survey, public domain. Fonts are under the SIL Open Font License.

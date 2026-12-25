@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/Michaelhoang8/seismic-event-pipeline/internal/heard"
 	"github.com/Michaelhoang8/seismic-event-pipeline/internal/pipeline"
 	natsserver "github.com/nats-io/nats-server/v2/server"
 )
@@ -24,7 +25,7 @@ func main() {
 
 func run() error {
 	if len(os.Args) < 2 {
-		return fmt.Errorf("usage: seismic broker|ingest|drain|redrive|experiment|serve [flags]")
+		return fmt.Errorf("usage: seismic broker|ingest|drain|redrive|experiment|missed|serve [flags]")
 	}
 	command := os.Args[1]
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
@@ -62,9 +63,25 @@ func run() error {
 	if command == "experiment" {
 		return experiment(*feed, *evidence)
 	}
+	if command == "missed" {
+		raw, err := os.ReadFile(*feed)
+		if err != nil {
+			return err
+		}
+		quakes, err := heard.Read(raw)
+		if err != nil {
+			return err
+		}
+		text, err := json.Marshal(heard.Missed(quakes))
+		if err != nil {
+			return err
+		}
+		return os.WriteFile("jelly/results.json", append(text, '\n'), 0o644)
+	}
 	if command == "serve" {
 		mux := http.NewServeMux()
 		mux.Handle("/", http.FileServer(http.Dir("web")))
+		mux.Handle("/jelly/", http.StripPrefix("/jelly/", http.FileServer(http.Dir("jelly"))))
 		mux.Handle("/evidence/", http.StripPrefix("/evidence/", http.FileServer(http.Dir(*evidence))))
 		mux.Handle("/data/", http.StripPrefix("/data/", http.FileServer(http.Dir("data"))))
 		mux.HandleFunc("/api/health", func(w http.ResponseWriter, r *http.Request) {
